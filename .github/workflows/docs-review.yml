@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 15
     env:
       # Clear once the reviewed Prodockit wheel is available on PyPI.
-      PRODOCKIT_CANDIDATE_SHA: b569c49c301266fbd654417a3d8bdacba7fce2e2
+      PRODOCKIT_CANDIDATE_SHA: 938356c4d7ad7947b57fb29fc253e385d6c5871d
     steps:
       - name: Install build prerequisites
         run: |
@@ -30,6 +30,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Install the documentation toolchain
         run: |
           if [ -n "$PRODOCKIT_CANDIDATE_SHA" ]; then
