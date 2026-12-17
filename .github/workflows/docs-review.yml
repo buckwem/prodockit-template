@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 15
     env:
       # Clear once the reviewed Prodockit wheel is available on PyPI.
-      PRODOCKIT_CANDIDATE_SHA: 938356c4d7ad7947b57fb29fc253e385d6c5871d
+      PRODOCKIT_CANDIDATE_SHA: 4bd3b4751580021b4bd8f17d7bc625ab5f655823
     steps:
       - name: Install build prerequisites
         run: |
