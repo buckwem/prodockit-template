@@ -47,10 +47,9 @@
     # directly. No npm install or browser is involved.
     - curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
     - apt-get install -y nodejs
-    # Zensical is pinned exactly here; Prodockit remains a floor.
+    # Zensical and its Markdown libraries resolve through requirements.txt.
     #
-    # Zensical redraws the site, so it changes only after review. WeasyPrint
-    # is PDF-only and is prepared below from pdf-requirements.txt.
+    # WeasyPrint is PDF-only and is prepared below from pdf-requirements.txt.
     # prodockit is this project's own tooling, and a document generated from
     # this template should pick up its fixes without waiting for the
     # template to be updated and re-synced.

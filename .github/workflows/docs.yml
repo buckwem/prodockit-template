@@ -109,10 +109,9 @@ jobs:
       # CONTRIBUTING.md's "Getting set up" and prodockit-userguide#97) - so
       # every build, including this one, fetches it fresh.
       - run: curl -fsSL -o harvard-cite-them-right.csl "https://www.zotero.org/styles/harvard-cite-them-right"
-      # Zensical is pinned exactly here; Prodockit remains a floor.
+      # Zensical and its Markdown libraries resolve through requirements.txt.
       #
-      # Zensical redraws the site, so it changes only after review. WeasyPrint
-      # is PDF-only and is prepared below from pdf-requirements.txt.
+      # WeasyPrint is PDF-only and is prepared below from pdf-requirements.txt.
       #
       # prodockit is different. It is this project's own tooling rather than a
       # third-party renderer, and a document generated from this template
