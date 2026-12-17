@@ -40,9 +40,9 @@ For anything beyond a small fix (typos, broken links), please open an issue firs
 6. Make a clean website build with `zensical build --clean`, then run
    `prodockit pdf` for PDF-affecting changes. The command downloads and verifies
    the project-local fonts, Mermaid and MathJax assets it actually needs and
-   installs `pdf-requirements.txt` on first PDF use. On macOS/Linux, install
-   Pango before building a PDF. PDF maths requires Node.js, but no npm install
-   or browser. Website-only work requires neither prerequisite. Use
+   installs `pdf-requirements.txt` on first PDF use. Prodockit prepares a pinned
+   Node.js executable for PDF maths. On macOS and Linux, install Pango if
+   diagnostics reports that a standalone PDF runtime is unavailable. Use
    `pdk pdf --prepare all` to populate every supported cache in advance. The PDF
    command reads the completed site rather than building it itself. See
    [Install tooling](https://buckwem.github.io/prodockit-userguide/installtooling/)

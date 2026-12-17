@@ -1,0 +1,49 @@
+# Copyright (c) 2026 Mark Buckwell and contributors
+# SPDX-License-Identifier: MIT
+
+name: Documentation pull request
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: documentation-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    container: python:3.14-slim
+    timeout-minutes: 15
+    env:
+      # Clear once the reviewed Prodockit wheel is available on PyPI.
+      PRODOCKIT_CANDIDATE_SHA: b569c49c301266fbd654417a3d8bdacba7fce2e2
+    steps:
+      - name: Install build prerequisites
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates curl \
+            libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Install the documentation toolchain
+        run: |
+          if [ -n "$PRODOCKIT_CANDIDATE_SHA" ]; then
+            python -m pip install "prodockit @ git+https://github.com/buckwem/prodockit-extensions.git@$PRODOCKIT_CANDIDATE_SHA"
+          fi
+          python -m pip install -r requirements.txt
+      - name: Fetch the template's citation style
+        run: curl -fsSL -o harvard-cite-them-right.csl https://www.zotero.org/styles/harvard-cite-them-right
+      - run: pdk pins --check --offline
+      - run: zensical build --clean --strict
+      - name: Build the PDF without system Node.js
+        run: |
+          if command -v node || command -v npm; then
+            echo "The build container unexpectedly provides system Node.js or npm."
+            exit 1
+          fi
+          pdk pdf

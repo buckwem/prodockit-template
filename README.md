@@ -78,9 +78,9 @@ to the completed website. `prodockit pdf` does not run Zensical itself, so the
 website build must come first. It downloads and verifies the project-local
 Pandoc, fonts, Mermaid and MathJax assets when the document first needs them.
 It also installs the packages in `pdf-requirements.txt` on first PDF use, so a
-website-only environment does not install WeasyPrint. Mermaid needs no separate
-runtime; macOS/Linux PDF output needs Pango, and PDF maths needs Node.js but no
-npm install.
+website-only environment does not install WeasyPrint. Prodockit prepares a pinned Node.js executable for PDF maths.
+On macOS and Linux, PDF rendering uses host Pango when a standalone bundle
+is unavailable.
 Run `pdk pdf --prepare all` when you want to populate every supported cache in
 advance. See [Install tooling](https://buckwem.github.io/prodockit-userguide/installtooling/)
 in the User Guide for the full setup.
@@ -119,6 +119,6 @@ MIT - see [`LICENSE.md`](LICENSE.md).
 
 ### Supported renderer versions
 
-This template pairs Prodockit 0.81.0 with Zensical 0.1.3, WeasyPrint 70.0
+This template pairs Prodockit 0.100.0 with Zensical 0.1.3, WeasyPrint 70.0
 and PyMdown Extensions 12.0.1. Keep `requirements.txt`,
 `pdf-requirements.txt` and `.prodockit-toolchain.toml` aligned when upgrading.

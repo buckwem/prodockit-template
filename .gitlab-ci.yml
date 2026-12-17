@@ -29,7 +29,7 @@
     # Prodockit validates cached runtime metadata before use. Include the
     # committed PDF policies so either kind of rendering change refreshes it.
     key:
-      prefix: "${CI_JOB_IMAGE}-pdk-pdf-0.81.0"
+      prefix: "${CI_JOB_IMAGE}-pdk-pdf-0.100.0"
       files:
         - pdk-pdf.toml
         - pdf-requirements.txt
@@ -43,10 +43,6 @@
     # CONTRIBUTING.md's "Getting set up" and prodockit-userguide#97) - so
     # every build, including this one, fetches it fresh.
     - curl -fsSL -o harvard-cite-them-right.csl "https://www.zotero.org/styles/harvard-cite-them-right"
-    # PDF maths invokes the verified MathJax 4 distribution through Node
-    # directly. No npm install or browser is involved.
-    - curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
-    - apt-get install -y nodejs
     # Zensical and its Markdown libraries resolve through requirements.txt.
     #
     # WeasyPrint is PDF-only and is prepared below from pdf-requirements.txt.
@@ -56,7 +52,7 @@
     #
     # See the identical line and its fuller comment in
     # .github/workflows/docs.yml. Keep both in step; managed together with
-    # `prodockit pins` (see CONTRIBUTING.md). 0.81.0 is the coordinated floor.
+    # `prodockit pins` (see CONTRIBUTING.md). 0.100.0 is the coordinated floor.
     - pip install -r requirements.txt
     # The Surrey mirror is the canonical template's own deployment, not a
     # generated project. Record its reachable template tag in this disposable

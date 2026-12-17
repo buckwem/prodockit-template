@@ -63,11 +63,6 @@ jobs:
           # picks the same interpreter without being told
           # (prodockit-extensions#363).
           python-version-file: .python-version
-      - uses: actions/setup-node@v4
-        with:
-          # PDF maths invokes the verified MathJax 4 distribution through
-          # Node directly. No npm install or browser is involved.
-          node-version: "22"
       # The image's mirrorlist puts `azure.archive.ubuntu.com` first. When
       # that host is down - it was, repeatedly, on 2026-08-18, holding
       # runs in the other two repositories for 35 and 11 minutes - apt
@@ -128,7 +123,7 @@ jobs:
       # On top of requirements.txt's own floors. Managed together with
       # `prodockit pins` (see CONTRIBUTING.md) rather than by hand - keep this
       # in step with requirements.txt and the identical line in
-      # .gitlab-ci.yml. 0.81.0 is the coordinated release floor.
+      # .gitlab-ci.yml. 0.100.0 is the coordinated release floor.
       - run: pip install -r requirements.txt
       # A generated project already has an applied-release stamp, written on
       # creation and changed only by a successful template-sync. The canonical
