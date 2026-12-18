@@ -16,17 +16,16 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    container: python:3.14-slim
+    container: python:3.14-slim-trixie
     timeout-minutes: 15
     env:
       # Clear once the reviewed Prodockit wheel is available on PyPI.
-      PRODOCKIT_CANDIDATE_SHA: 4bd3b4751580021b4bd8f17d7bc625ab5f655823
+      PRODOCKIT_CANDIDATE_SHA: 51358442e846a423983e74f1d7e763d858c9fe1b
     steps:
       - name: Install build prerequisites
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends git ca-certificates curl \
-            libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0
+          apt-get install -y --no-install-recommends git ca-certificates curl
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
@@ -41,10 +40,14 @@ jobs:
         run: curl -fsSL -o harvard-cite-them-right.csl https://www.zotero.org/styles/harvard-cite-them-right
       - run: pdk pins --check --offline
       - run: zensical build --clean --strict
-      - name: Build the PDF without system Node.js
+      - name: Build the full PDF with managed runtimes
         run: |
           if command -v node || command -v npm; then
             echo "The build container unexpectedly provides system Node.js or npm."
+            exit 1
+          fi
+          if ldconfig -p | grep -E 'lib(pango|harfbuzz|fontconfig)'; then
+            echo "The build container unexpectedly provides system PDF libraries."
             exit 1
           fi
           pdk pdf
