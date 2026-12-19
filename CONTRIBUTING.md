@@ -53,7 +53,7 @@ For anything beyond a small fix (typos, broken links), please open an issue firs
 1. Create a branch off `main` for your change.
 2. Make your change and verify it locally:
    - Website changes: `pdk serve` and check the page in a browser.
-   - PDF-affecting changes (`zensical.toml`, `macros.py`, `docs/stylesheets/print.css`): run `pdk build --clean`, then `prodockit pdf`, and check `docs/site_documentation.pdf`.
+   - PDF-affecting changes (`zensical.toml`, `macros.py`, `docs/stylesheets/print.css`): run `pdk build --clean`, then `prodockit pdf`, and check `public/site_documentation.pdf`.
    - Prose changes: optionally run `vale docs/` if you have [Vale](https://vale.sh/) installed (see [Additional tooling](https://buckwem.github.io/prodockit-userguide/additionaltooling/#install-vale-to-check-for-grammar-spelling-and-style-issues) in the User Guide); it's not enforced in CI.
    - Run the project diagnostics (see below). They validate the active environment, dependencies, configuration, source inputs and rendering tools without depending on the report's wording or examples.
 3. Open a pull request against `main`. `main` is protected, so all changes - including from maintainers - go through a PR.

@@ -32,7 +32,7 @@ Built on [Zensical](https://zensical.org/), a static site generator, with a comp
 
 ## Features
 
-* **One source, two outputs** - every page under `docs/` renders to both the live website and `docs/site_documentation.pdf`, in the order set by `nav` in `zensical.toml`.
+* **One source, two outputs** - every page under `docs/` renders to both the live website and `public/site_documentation.pdf`, in the order set by `nav` in `zensical.toml`.
 * **Automatic heading numbering** - chapters and sections (e.g. "7.2.1") are numbered consistently across the sidebar, the page content, and the PDF, and stay in sync as you add, remove, or reorder pages.
 * **University of Surrey branding, or your own** - the site logo and cover page automatically switch between Surrey branding and a generic default, detected from your Git remote or CI environment.
 * **Rich authoring** - admonitions, content tabs, grid cards, Mermaid diagrams, MathJax equations, and footnotes all work in both outputs.
@@ -73,8 +73,7 @@ If a Python or Homebrew upgrade leaves `.venv` referring to an interpreter
 that no longer exists, recreate the disposable environment with the same
 commands. See `.python-version` for the current required major/minor version.
 
-This produces `docs/site_documentation.pdf` and atomically adds the same file
-to the completed website. `prodockit pdf` does not run Zensical itself, so the
+This adds `public/site_documentation.pdf` to the completed website. `prodockit pdf` does not run Zensical itself, so the
 website build must come first. It downloads and verifies the project-local
 Pandoc, fonts, Mermaid and MathJax assets when the document first needs them.
 It also installs the packages in `pdf-requirements.txt` on first PDF use, so a
