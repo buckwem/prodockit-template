@@ -93,9 +93,8 @@ $$
 $$
 
 Above is an example of a TeX equation, written with the same `$$...$$`
-syntax as Zensical's own MathJax support. The PDF pre-renders it to a static
-image with the separate MathJax tooling, rather than showing the raw LaTeX
-source.
+syntax as Zensical's own MathJax support. For the PDF, Prodockit uses its
+managed MathJax runtime to render the equation as a static image.
 
 {% endif %}
 

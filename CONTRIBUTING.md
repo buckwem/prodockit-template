@@ -30,19 +30,19 @@ For anything beyond a small fix (typos, broken links), please open an issue firs
    above.
 3. Install the Python prerequisites through the active interpreter:
    `python -m pip install -r requirements.txt`.
-4. Fetch the citation style `prodockit.bibliography` formats references with - not vendored in the repo, so every build (including `zensical serve`) needs it present locally:
+4. Fetch the citation style `prodockit.bibliography` formats references with - not vendored in the repo, so every build (including `pdk serve`) needs it present locally:
 
    ```bash
    curl -fsSL -o harvard-cite-them-right.csl "https://www.zotero.org/styles/harvard-cite-them-right"
    ```
-5. Preview the site locally: `zensical serve`. The bibliography extension
+5. Preview the site locally: `pdk serve`. The bibliography extension
    prepares its verified project-local Pandoc runtime automatically.
-6. Make a clean website build with `zensical build --clean`, then run
+6. Make a clean website build with `pdk build --clean`, then run
    `prodockit pdf` for PDF-affecting changes. The command downloads and verifies
    the project-local fonts, Mermaid and MathJax assets it actually needs and
-   installs `pdf-requirements.txt` on first PDF use. On macOS/Linux, install
-   Pango before building a PDF. PDF maths requires Node.js, but no npm install
-   or browser. Website-only work requires neither prerequisite. Use
+   installs `pdf-requirements.txt` on first PDF use. Prodockit prepares a pinned
+   Node.js executable for PDF maths. On macOS and Linux, install Pango if
+   diagnostics reports that a standalone PDF runtime is unavailable. Use
    `pdk pdf --prepare all` to populate every supported cache in advance. The PDF
    command reads the completed site rather than building it itself. See
    [Install tooling](https://buckwem.github.io/prodockit-userguide/installtooling/)
@@ -52,8 +52,8 @@ For anything beyond a small fix (typos, broken links), please open an issue firs
 
 1. Create a branch off `main` for your change.
 2. Make your change and verify it locally:
-   - Website changes: `zensical serve` and check the page in a browser.
-   - PDF-affecting changes (`zensical.toml`, `macros.py`, `docs/stylesheets/print.css`): run `zensical build --clean`, then `prodockit pdf`, and check `docs/site_documentation.pdf`.
+   - Website changes: `pdk serve` and check the page in a browser.
+   - PDF-affecting changes (`zensical.toml`, `macros.py`, `docs/stylesheets/print.css`): run `pdk build --clean`, then `prodockit pdf`, and check `docs/site_documentation.pdf`.
    - Prose changes: optionally run `vale docs/` if you have [Vale](https://vale.sh/) installed (see [Additional tooling](https://buckwem.github.io/prodockit-userguide/additionaltooling/#install-vale-to-check-for-grammar-spelling-and-style-issues) in the User Guide); it's not enforced in CI.
    - Run the project diagnostics (see below). They validate the active environment, dependencies, configuration, source inputs and rendering tools without depending on the report's wording or examples.
 3. Open a pull request against `main`. `main` is protected, so all changes - including from maintainers - go through a PR.
@@ -67,7 +67,7 @@ Run the read-only, offline diagnostic before building. Its checks remain valid a
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 pdk diag
-zensical build --clean --strict
+pdk build --clean --strict
 prodockit pdf
 ```
 
