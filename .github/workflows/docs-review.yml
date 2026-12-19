@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 15
     env:
       # Clear once the reviewed Prodockit wheel is available on PyPI.
-      PRODOCKIT_CANDIDATE_SHA: 51358442e846a423983e74f1d7e763d858c9fe1b
+      PRODOCKIT_CANDIDATE_SHA: 1d33bed61141b367a3a113bb6825f9bc2882bee9
     steps:
       - name: Install build prerequisites
         run: |
@@ -35,11 +35,11 @@ jobs:
           if [ -n "$PRODOCKIT_CANDIDATE_SHA" ]; then
             python -m pip install "prodockit @ git+https://github.com/buckwem/prodockit-extensions.git@$PRODOCKIT_CANDIDATE_SHA"
           fi
-          python -m pip install -r requirements.txt
+          python -m pip install "prodockit[portable]" -r requirements.txt
       - name: Fetch the template's citation style
         run: curl -fsSL -o harvard-cite-them-right.csl https://www.zotero.org/styles/harvard-cite-them-right
       - run: pdk pins --check --offline
-      - run: zensical build --clean --strict
+      - run: pdk build --clean --strict
       - name: Build the full PDF with managed runtimes
         run: |
           if command -v node || command -v npm; then
@@ -51,3 +51,12 @@ jobs:
             exit 1
           fi
           pdk pdf
+      - name: Build the portable site and maths PDF
+        run: |
+          pandoc=$(python -c 'from pathlib import Path; from prodockit.pdf.pandoc_runtime import executable_in_runtime; from prodockit.pdf.runtime_prepare import current_runtime_environment, prepare_pandoc_runtime; env = current_runtime_environment(); prepared = prepare_pandoc_runtime(Path("zensical.toml"), environment=env); print(executable_in_runtime(prepared.path, env))')
+          pdk --portable build --clean --strict --pandoc "$pandoc" > portable-build.log
+          cat portable-build.log
+          manifest=$(sed -n 's/^Manifest: //p' portable-build.log)
+          test -f "$manifest"
+          pdk --portable pdf --manifest "$manifest"
+          test -s "$(dirname "$manifest")/pdf/site_documentation.pdf"

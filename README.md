@@ -49,9 +49,9 @@ Built on [Zensical](https://zensical.org/), a static site generator, with a comp
 
 1. Fork this repository into your own GitLab or GitHub account.
 2. Clone your fork locally.
-3. Install the prerequisites and preview the site locally with `zensical serve`.
+3. Install the prerequisites and preview the site locally with `pdk serve`.
 4. Write your report in `docs/` (`originality.md`, `section1.md`–`section4.md`).
-5. Build the website with `zensical build --clean`, then build the PDF from
+5. Build the website with `pdk build --clean`, then build the PDF from
    that completed site with `prodockit pdf`.
 
 Full, step-by-step instructions for all of this - installing tools, editing and previewing locally, Markdown and Zensical syntax, customising the template, and building the PDF - are in the **[prodockit User Guide](https://buckwem.github.io/prodockit-userguide/)**.
@@ -65,7 +65,7 @@ install through that active interpreter:
 python3.14 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-zensical build --clean
+pdk build --clean
 prodockit pdf
 ```
 
@@ -93,7 +93,7 @@ in the User Guide for the full setup.
 * `zensical.toml` - site configuration and navigation.
 * `pdk-pdf.toml` - PDF layout and project-local renderer/runtime policy.
 * `pdf-requirements.txt` - Python packages prepared only when PDF output is used.
-* `macros.py` - build-time logic (Surrey detection, word count, repository link, heading numbering).
+* `macros.py` - re-exports the shared Prodockit macros.
 * `tools/` - repository maintenance helpers; PDF runtimes are managed by Prodockit.
 
 See [Directory structure](https://buckwem.github.io/prodockit-userguide/customise/#directory-structure) in the User Guide's Customisation page for the complete, up-to-date map.

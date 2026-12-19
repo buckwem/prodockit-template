@@ -559,11 +559,21 @@ types = [
 # website variant belongs in the interactive gallery.
 skip_classes = ["pdf-only"]
 
+[project.extra.pdk_branding.default.variables]
+is_surrey = false
+
+[project.extra.pdk_branding.default.assets]
+"assets/logo_black.png" = "assets/logo_default_black.png"
+"assets/logo_white.png" = "assets/logo_default_white.png"
+
+[project.extra.pdk_branding.hosts."surrey.ac.uk".variables]
+is_surrey = true
+
+[project.extra.pdk_branding.hosts."surrey.ac.uk".assets]
+"assets/logo_black.png" = "assets/logo_surrey_black.png"
+"assets/logo_white.png" = "assets/logo_surrey_white.png"
 
 [project.markdown_extensions.zensical.extensions.macros]
-# prodockit.zensical_macros is imported directly by macros.py's own
-# define_env() instead of being listed here as a second `modules` entry -
-# see macros.py's docstring for why (zensical/zensical#823).
 module_name = "macros"
 on_error_fail = true
 

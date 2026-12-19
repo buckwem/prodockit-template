@@ -153,7 +153,7 @@ jobs:
       # belongs only to template.prodockit.org. This is the output inherited
       # by forks, clones and GitLab projects.
       - name: Build the reusable template website
-        run: zensical build --clean --strict
+        run: pdk build --clean --strict
       # Reads the completed reusable website, then atomically adds the PDF to
       # public/. It does not invoke Zensical or clean its output.
       - run: prodockit pdf
@@ -176,7 +176,7 @@ jobs:
           python tools/canonical_site_config.py zensical.toml .zensical-upstream.toml "$GOOGLE_ANALYTICS_ID" "https://template.prodockit.org/"
       - name: Build the canonical template website
         if: github.repository == 'buckwem/prodockit-template'
-        run: zensical build --config-file .zensical-upstream.toml --clean
+        run: pdk build --config-file .zensical-upstream.toml --clean
       - name: Add the upstream custom-domain marker
         if: github.repository == 'buckwem/prodockit-template'
         run: printf 'template.prodockit.org\n' > public/CNAME

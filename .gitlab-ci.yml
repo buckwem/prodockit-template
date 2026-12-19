@@ -71,7 +71,7 @@
     - pdk diag
     # Write the separate source download before the clean website build.
     - prodockit source-bundle
-    - zensical build --clean --strict
+    - pdk build --clean --strict
     # Consume the completed website and atomically add the finished PDF to
     # public/ without another Zensical build.
     - prodockit pdf
