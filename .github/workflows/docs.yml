@@ -63,11 +63,6 @@ jobs:
           # picks the same interpreter without being told
           # (prodockit-extensions#363).
           python-version-file: .python-version
-      - uses: actions/setup-node@v4
-        with:
-          # PDF maths invokes the verified MathJax 4 distribution through
-          # Node directly. No npm install or browser is involved.
-          node-version: "22"
       # The image's mirrorlist puts `azure.archive.ubuntu.com` first. When
       # that host is down - it was, repeatedly, on 2026-08-18, holding
       # runs in the other two repositories for 35 and 11 minutes - apt
@@ -109,10 +104,9 @@ jobs:
       # CONTRIBUTING.md's "Getting set up" and prodockit-userguide#97) - so
       # every build, including this one, fetches it fresh.
       - run: curl -fsSL -o harvard-cite-them-right.csl "https://www.zotero.org/styles/harvard-cite-them-right"
-      # Zensical is pinned exactly here; Prodockit remains a floor.
+      # Zensical and its Markdown libraries resolve through requirements.txt.
       #
-      # Zensical redraws the site, so it changes only after review. WeasyPrint
-      # is PDF-only and is prepared below from pdf-requirements.txt.
+      # WeasyPrint is PDF-only and is prepared below from pdf-requirements.txt.
       #
       # prodockit is different. It is this project's own tooling rather than a
       # third-party renderer, and a document generated from this template
@@ -129,7 +123,7 @@ jobs:
       # On top of requirements.txt's own floors. Managed together with
       # `prodockit pins` (see CONTRIBUTING.md) rather than by hand - keep this
       # in step with requirements.txt and the identical line in
-      # .gitlab-ci.yml. 0.81.0 is the coordinated release floor.
+      # .gitlab-ci.yml. 0.100.0 is the coordinated release floor.
       - run: pip install -r requirements.txt
       # A generated project already has an applied-release stamp, written on
       # creation and changed only by a successful template-sync. The canonical
@@ -159,10 +153,11 @@ jobs:
       # belongs only to template.prodockit.org. This is the output inherited
       # by forks, clones and GitLab projects.
       - name: Build the reusable template website
-        run: zensical build --clean --strict
+        run: pdk build --clean --strict
       # Reads the completed reusable website, then atomically adds the PDF to
       # public/. It does not invoke Zensical or clean its output.
-      - run: prodockit pdf
+      - run: pdk pdf
+      - run: cp public/site_documentation.pdf docs/site_documentation.pdf
       # This repository is both the reusable starter and a published example.
       # Keep the committed site_url generic and its configuration analytics-
       # free. Only the upstream GitHub build receives the custom domain and
@@ -182,7 +177,7 @@ jobs:
           python tools/canonical_site_config.py zensical.toml .zensical-upstream.toml "$GOOGLE_ANALYTICS_ID" "https://template.prodockit.org/"
       - name: Build the canonical template website
         if: github.repository == 'buckwem/prodockit-template'
-        run: zensical build --config-file .zensical-upstream.toml --clean
+        run: pdk build --config-file .zensical-upstream.toml --clean
       - name: Add the upstream custom-domain marker
         if: github.repository == 'buckwem/prodockit-template'
         run: printf 'template.prodockit.org\n' > public/CNAME

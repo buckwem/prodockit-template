@@ -1,0 +1,60 @@
+# Copyright (c) 2026 Mark Buckwell and contributors
+# SPDX-License-Identifier: MIT
+
+name: Documentation pull request
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: documentation-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    container: python:3.14-slim-trixie
+    timeout-minutes: 15
+    steps:
+      - name: Install build prerequisites
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates curl util-linux
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Install the documentation toolchain
+        run: |
+          python -m pip install -r requirements.txt
+          pdk --version
+      - name: Fetch the template's citation style
+        run: curl -fsSL -o harvard-cite-them-right.csl https://www.zotero.org/styles/harvard-cite-them-right
+      - run: pdk pins --check --offline
+      - name: Set up the standard build account
+        run: |
+          useradd --create-home pdk-build
+          chown -R pdk-build:pdk-build "$GITHUB_WORKSPACE"
+      - name: Build the default portable site
+        run: |
+          test "$(runuser -u pdk-build -- id -u)" != 0
+          test ! -e .prodockit/cache/pdf
+          runuser -u pdk-build -- /usr/local/bin/pdk build --clean --strict
+          test -s public/.pdk-build.json
+      - name: Build the full PDF with managed runtimes
+        run: |
+          if command -v node || command -v npm; then
+            echo "The build container unexpectedly provides system Node.js or npm."
+            exit 1
+          fi
+          if ldconfig -p | grep -E 'lib(pango|harfbuzz|fontconfig)'; then
+            echo "The build container unexpectedly provides system PDF libraries."
+            exit 1
+          fi
+          runuser -u pdk-build -- /usr/local/bin/pdk pdf
+          test -s public/site_documentation.pdf
+          test "$(head -c 5 public/site_documentation.pdf)" = '%PDF-'
+          cp public/site_documentation.pdf docs/site_documentation.pdf

@@ -32,7 +32,7 @@ Built on [Zensical](https://zensical.org/), a static site generator, with a comp
 
 ## Features
 
-* **One source, two outputs** - every page under `docs/` renders to both the live website and `docs/site_documentation.pdf`, in the order set by `nav` in `zensical.toml`.
+* **One source, two outputs** - every page under `docs/` renders to both the live website and `public/site_documentation.pdf`, in the order set by `nav` in `zensical.toml`.
 * **Automatic heading numbering** - chapters and sections (e.g. "7.2.1") are numbered consistently across the sidebar, the page content, and the PDF, and stay in sync as you add, remove, or reorder pages.
 * **University of Surrey branding, or your own** - the site logo and cover page automatically switch between Surrey branding and a generic default, detected from your Git remote or CI environment.
 * **Rich authoring** - admonitions, content tabs, grid cards, Mermaid diagrams, MathJax equations, and footnotes all work in both outputs.
@@ -49,9 +49,9 @@ Built on [Zensical](https://zensical.org/), a static site generator, with a comp
 
 1. Fork this repository into your own GitLab or GitHub account.
 2. Clone your fork locally.
-3. Install the prerequisites and preview the site locally with `zensical serve`.
+3. Install the prerequisites and preview the site locally with `pdk serve`.
 4. Write your report in `docs/` (`originality.md`, `section1.md`–`section4.md`).
-5. Build the website with `zensical build --clean`, then build the PDF from
+5. Build the website with `pdk build --clean`, then build the PDF from
    that completed site with `prodockit pdf`.
 
 Full, step-by-step instructions for all of this - installing tools, editing and previewing locally, Markdown and Zensical syntax, customising the template, and building the PDF - are in the **[prodockit User Guide](https://buckwem.github.io/prodockit-userguide/)**.
@@ -65,7 +65,7 @@ install through that active interpreter:
 python3.14 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-zensical build --clean
+pdk build --clean
 prodockit pdf
 ```
 
@@ -73,14 +73,13 @@ If a Python or Homebrew upgrade leaves `.venv` referring to an interpreter
 that no longer exists, recreate the disposable environment with the same
 commands. See `.python-version` for the current required major/minor version.
 
-This produces `docs/site_documentation.pdf` and atomically adds the same file
-to the completed website. `prodockit pdf` does not run Zensical itself, so the
+This adds `public/site_documentation.pdf` to the completed website. `prodockit pdf` does not run Zensical itself, so the
 website build must come first. It downloads and verifies the project-local
 Pandoc, fonts, Mermaid and MathJax assets when the document first needs them.
 It also installs the packages in `pdf-requirements.txt` on first PDF use, so a
-website-only environment does not install WeasyPrint. Mermaid needs no separate
-runtime; macOS/Linux PDF output needs Pango, and PDF maths needs Node.js but no
-npm install.
+website-only environment does not install WeasyPrint. Prodockit prepares a pinned Node.js executable for PDF maths.
+On macOS and Linux, PDF rendering uses host Pango when a standalone bundle
+is unavailable.
 Run `pdk pdf --prepare all` when you want to populate every supported cache in
 advance. See [Install tooling](https://buckwem.github.io/prodockit-userguide/installtooling/)
 in the User Guide for the full setup.
@@ -93,7 +92,7 @@ in the User Guide for the full setup.
 * `zensical.toml` - site configuration and navigation.
 * `pdk-pdf.toml` - PDF layout and project-local renderer/runtime policy.
 * `pdf-requirements.txt` - Python packages prepared only when PDF output is used.
-* `macros.py` - build-time logic (Surrey detection, word count, repository link, heading numbering).
+* `macros.py` - re-exports the shared Prodockit macros.
 * `tools/` - repository maintenance helpers; PDF runtimes are managed by Prodockit.
 
 See [Directory structure](https://buckwem.github.io/prodockit-userguide/customise/#directory-structure) in the User Guide's Customisation page for the complete, up-to-date map.
@@ -119,6 +118,6 @@ MIT - see [`LICENSE.md`](LICENSE.md).
 
 ### Supported renderer versions
 
-This template pairs Prodockit 0.81.0 with Zensical 0.1.3, WeasyPrint 70.0
+This template pairs Prodockit 0.100.0 with Zensical 0.1.3, WeasyPrint 70.0
 and PyMdown Extensions 12.0.1. Keep `requirements.txt`,
 `pdf-requirements.txt` and `.prodockit-toolchain.toml` aligned when upgrading.
