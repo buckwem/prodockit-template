@@ -20,12 +20,12 @@ jobs:
     timeout-minutes: 15
     env:
       # Clear once the reviewed Prodockit wheel is available on PyPI.
-      PRODOCKIT_CANDIDATE_SHA: 1d33bed61141b367a3a113bb6825f9bc2882bee9
+      PRODOCKIT_CANDIDATE_SHA: 0a624c8a955bd4e9ceade952490ef8d7116c9085
     steps:
       - name: Install build prerequisites
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends git ca-certificates curl
+          apt-get install -y --no-install-recommends git ca-certificates curl util-linux
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
@@ -39,7 +39,16 @@ jobs:
       - name: Fetch the template's citation style
         run: curl -fsSL -o harvard-cite-them-right.csl https://www.zotero.org/styles/harvard-cite-them-right
       - run: pdk pins --check --offline
-      - run: pdk build --clean --strict
+      - name: Set up the standard build account
+        run: |
+          useradd --create-home pdk-build
+          chown -R pdk-build:pdk-build "$GITHUB_WORKSPACE"
+      - name: Build the default portable site
+        run: |
+          test "$(runuser -u pdk-build -- id -u)" != 0
+          test ! -e .prodockit/cache/pdf
+          runuser -u pdk-build -- /usr/local/bin/pdk build --clean --strict
+          test -s public/.pdk-build.json
       - name: Build the full PDF with managed runtimes
         run: |
           if command -v node || command -v npm; then
@@ -50,13 +59,7 @@ jobs:
             echo "The build container unexpectedly provides system PDF libraries."
             exit 1
           fi
-          pdk pdf
-      - name: Build the portable site and maths PDF
-        run: |
-          pandoc=$(python -c 'from pathlib import Path; from prodockit.pdf.pandoc_runtime import executable_in_runtime; from prodockit.pdf.runtime_prepare import current_runtime_environment, prepare_pandoc_runtime; env = current_runtime_environment(); prepared = prepare_pandoc_runtime(Path("zensical.toml"), environment=env); print(executable_in_runtime(prepared.path, env))')
-          pdk --portable build --clean --strict --pandoc "$pandoc" > portable-build.log
-          cat portable-build.log
-          manifest=$(sed -n 's/^Manifest: //p' portable-build.log)
-          test -f "$manifest"
-          pdk --portable pdf --manifest "$manifest"
-          test -s "$(dirname "$manifest")/pdf/site_documentation.pdf"
+          runuser -u pdk-build -- /usr/local/bin/pdk pdf
+          test -s public/site_documentation.pdf
+          test "$(head -c 5 public/site_documentation.pdf)" = '%PDF-'
+          cp public/site_documentation.pdf docs/site_documentation.pdf

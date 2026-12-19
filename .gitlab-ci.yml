@@ -74,7 +74,8 @@
     - pdk build --clean --strict
     # Consume the completed website and atomically add the finished PDF to
     # public/ without another Zensical build.
-    - prodockit pdf
+    - pdk pdf
+    - cp public/site_documentation.pdf docs/site_documentation.pdf
   pages:
     publish: public
 

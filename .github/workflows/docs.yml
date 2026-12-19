@@ -156,7 +156,8 @@ jobs:
         run: pdk build --clean --strict
       # Reads the completed reusable website, then atomically adds the PDF to
       # public/. It does not invoke Zensical or clean its output.
-      - run: prodockit pdf
+      - run: pdk pdf
+      - run: cp public/site_documentation.pdf docs/site_documentation.pdf
       # This repository is both the reusable starter and a published example.
       # Keep the committed site_url generic and its configuration analytics-
       # free. Only the upstream GitHub build receives the custom domain and
